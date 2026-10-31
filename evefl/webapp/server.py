@@ -91,10 +91,44 @@ def _check_stream(request: Request) -> Response:
     return Response(content_type="text/event-stream; charset=utf-8", stream=events())
 
 
+def _number(request: Request, key: str, name: str, cast: Callable[[str], Any]) -> Dict[str, Any]:
+    """The query value `key` converted with `cast`, as {name: value}; absent means the data function's own default.
+
+    A value that does not convert is an `InputError` (a 400 with a message), never a 500.
+    """
+    values = request.query.get(key)
+    if not values:
+        return {}
+    try:
+        return {name: cast(values[0])}
+    except ValueError:
+        raise api.InputError(f"{key} must be a {'whole ' if cast is int else ''}number") from None
+
+
+def _qber_run(request: Request) -> Response:
+    try:
+        arguments = {**_number(request, "n", "n_qubits", int), **_number(request, "alpha", "alpha", float),
+                     **_number(request, "noise", "noise", float), **_number(request, "seed", "seed", int)}
+        return json_response(api.qber_run(**arguments))
+    except api.InputError as problem:
+        return error_response(400, str(problem))
+
+
+def _qber_sweep(request: Request) -> Response:
+    try:
+        arguments = {**_number(request, "n", "n_qubits", int), **_number(request, "noise", "noise", float),
+                     **_number(request, "seed", "seed", int), **_number(request, "points", "points", int)}
+        return json_response(api.qber_sweep(**arguments))
+    except api.InputError as problem:
+        return error_response(400, str(problem))
+
+
 ROUTES: Dict[Tuple[str, str], Callable[[Request], Response]] = {
     ("GET", "/api/summary"): _summary,
     ("GET", "/api/selfcheck/plan"): _check_plan,
     ("GET", "/api/selfcheck/stream"): _check_stream,
+    ("GET", "/api/qber/run"): _qber_run,
+    ("GET", "/api/qber/sweep"): _qber_sweep,
 }
 
 
