@@ -59,7 +59,7 @@ def test_the_result_is_json_safe_and_labels_the_simulator_only_truth():
 
 
 @pytest.mark.parametrize("kwargs", [
-    {"n_qubits": 10}, {"n_qubits": 100000}, {"n_qubits": 100.5}, {"n_qubits": True},
+    {"n_qubits": 10}, {"n_qubits": 100000}, {"n_qubits": 100.5}, {"n_qubits": True}, {"n_qubits": math.nan}, {"seed": math.inf},
     {"alpha": -0.1}, {"alpha": 1.5}, {"alpha": math.nan}, {"alpha": math.inf},
     {"noise": -0.01}, {"noise": 0.9}, {"seed": -1}, {"seed": 10 ** 9}, {"seed": 1.5},
 ])
