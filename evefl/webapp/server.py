@@ -105,6 +105,24 @@ def _number(request: Request, key: str, name: str, cast: Callable[[str], Any]) -
         raise api.InputError(f"{key} must be a {'whole ' if cast is int else ''}number") from None
 
 
+def _text(request: Request, key: str, name: str) -> Dict[str, Any]:
+    """The query value `key` as text, as {name: value}; absent means the data function's own default."""
+    values = request.query.get(key)
+    return {name: values[0]} if values else {}
+
+
+def _network_run(request: Request) -> Response:
+    try:
+        arguments = {**_text(request, "link", "link"), **_text(request, "kind", "kind"),
+                     **_number(request, "alpha", "alpha", float), **_number(request, "noise", "noise", float),
+                     **_number(request, "rounds", "rounds", int), **_number(request, "reps", "reps", int),
+                     **_number(request, "seed", "seed", int), **_number(request, "start", "start", int),
+                     **_number(request, "end", "end", int), **_number(request, "probability", "probability", float)}
+        return json_response(api.network_run(**arguments))
+    except api.InputError as problem:
+        return error_response(400, str(problem))
+
+
 def _qber_run(request: Request) -> Response:
     try:
         arguments = {**_number(request, "n", "n_qubits", int), **_number(request, "alpha", "alpha", float),
@@ -129,6 +147,7 @@ ROUTES: Dict[Tuple[str, str], Callable[[Request], Response]] = {
     ("GET", "/api/selfcheck/stream"): _check_stream,
     ("GET", "/api/qber/run"): _qber_run,
     ("GET", "/api/qber/sweep"): _qber_sweep,
+    ("GET", "/api/network/run"): _network_run,
 }
 
 
