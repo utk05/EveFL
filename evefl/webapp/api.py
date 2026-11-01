@@ -79,8 +79,8 @@ class InputError(ValueError):
 QBER_LIMITS = {"n_qubits": (64, 4096), "alpha": (0.0, 1.0), "noise": (0.0, 0.2), "seed": (0, 99999), "points": (2, 41)}
 
 
-def _checked(name: str, value: Any, *, integer: bool = False) -> Any:
-    low, high = QBER_LIMITS[name]
+def _checked(name: str, value: Any, *, integer: bool = False, limits: Optional[Dict[str, Tuple[float, float]]] = None) -> Any:
+    low, high = (limits or QBER_LIMITS)[name]
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise InputError(f"{name} must be a number")
     if not math.isfinite(value) or not low <= value <= high:
@@ -134,3 +134,82 @@ def qber_sweep(n_qubits: Any = 512, noise: Any = 0.0, seed: Any = 123, points: A
         rows.append({"alpha": alpha, "qber": result.qber, "expected_qber": channel.expected_qber})
     return to_jsonable({"kind": "simulated", "inputs": {"n_qubits": n, "noise": e, "seed": s, "points": count},
                         "points": rows, "thresholds": _thresholds()})
+
+
+# ---- Live network ---------------------------------------------------------------------------------------------------------
+# The real attack lab (`evefl.attack_lab`): per-link QBER trajectories from the exact count-level model, fed to the real policy
+# classes. Counts rounds and client-rounds only; it trains no model, so it says nothing about accuracy.
+
+NETWORK_LIMITS = {"alpha": (0.0, 1.0), "noise": (0.0, 0.05), "rounds": (10, 100), "reps": (20, 400), "seed": (0, 10000),
+                  "start": (1, 100), "end": (1, 100), "probability": (0.05, 1.0)}
+NETWORK_LINKS = ("0", "1", "2")
+NETWORK_POLICIES = [
+    {"key": "global_binary", "name": "All or nothing", "baseline": "B2",
+     "blurb": "Pauses the whole round as soon as any link reaches 11%."},
+    {"key": "global", "name": "One state for everyone", "baseline": "B3",
+     "blurb": "Three states for the whole system at once: normal, careful, stopped."},
+    {"key": "per_client", "name": "Each hospital on its own", "baseline": "B4",
+     "blurb": "Sets aside only the tapped link; the other hospitals keep training."},
+]
+
+
+def _link(value: Any) -> Optional[str]:
+    if value is None or str(value).lower() == "none":
+        return None
+    if str(value) not in NETWORK_LINKS:
+        raise InputError("link must be none, 0, 1 or 2")
+    return str(value)
+
+
+def network_run(link: Any = "0", alpha: Any = 0.6, kind: Any = "static", rounds: Any = 30, noise: Any = 0.01, seed: Any = 0,
+                reps: Any = 150, start: Any = None, end: Any = None, probability: Any = 0.3) -> Dict[str, Any]:
+    """Eve on one link (or none) and the three round policies reacting to the same simulated channels, round by round.
+
+    `rounds[i]` holds that round's QBER on every link (shared by the three policies) and, per policy, each link's state, which
+    hospitals were trained and whether the whole round was discarded. `summary` is the mean over `reps` simulated runs.
+    """
+    from evefl import attack_lab as lab  # imported here: pandas is slow to load and other pages do not need it
+    from evefl.fl.channels import ATTACK_KINDS
+
+    attacked = _link(link)
+    a = _checked("alpha", alpha, limits=NETWORK_LIMITS)
+    e = _checked("noise", noise, limits=NETWORK_LIMITS)
+    n = _checked("rounds", rounds, integer=True, limits=NETWORK_LIMITS)
+    r = _checked("reps", reps, integer=True, limits=NETWORK_LIMITS)
+    s = _checked("seed", seed, integer=True, limits=NETWORK_LIMITS)
+    p = _checked("probability", probability, limits=NETWORK_LIMITS)
+    if kind not in ATTACK_KINDS:
+        raise InputError(f"kind must be one of {', '.join(ATTACK_KINDS)}")
+    first = n // 3 + 1 if start is None else _checked("start", start, integer=True, limits=NETWORK_LIMITS)
+    last = 2 * n // 3 if end is None else _checked("end", end, integer=True, limits=NETWORK_LIMITS)
+    if kind in ("step", "window") and not 1 <= first <= n:
+        raise InputError(f"start must be between 1 and the number of rounds ({n})")
+    if kind == "window" and not first <= last <= n:
+        raise InputError(f"end must be between start ({first}) and the number of rounds ({n})")
+
+    settings = lab.LabSettings(attacked_link=attacked, alpha=a, attack_kind=kind, attack_start=first, attack_end=last,
+                               attack_probability=p, noise=e, rounds=n, reps=r, seed=s)
+    result = lab.run_lab(settings)
+    modes = list(settings.modes)
+    by_round: Dict[int, Dict[str, Any]] = {}
+    for mode in modes:
+        for row in result.trace[mode].itertuples(index=False):
+            entry = by_round.setdefault(int(row.round), {"round": int(row.round), "qber": {}, "policies": {}})
+            if mode == modes[0]:
+                entry["qber"][str(row.link)] = float(row.qber)
+            policy = entry["policies"].setdefault(mode, {"states": {}, "included": [], "discarded": bool(row.discarded)})
+            policy["states"][str(row.link)] = str(row.state)
+            if row.included:
+                policy["included"].append(str(row.link))
+    return to_jsonable({
+        "kind": "simulated",
+        "label": lab.LABEL,
+        "inputs": {"link": attacked, "alpha": a, "attack_kind": kind, "rounds": n, "noise": e, "seed": s, "reps": r,
+                   "start": first, "end": last, "probability": p},
+        "links": list(settings.links),
+        "thresholds": _thresholds(),
+        "policies": NETWORK_POLICIES,
+        "summary": result.summary.to_dict(orient="index"),
+        "rounds": [by_round[k] for k in sorted(by_round)],
+        "notes": result.notes,
+    })
