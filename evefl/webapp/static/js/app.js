@@ -6,6 +6,7 @@ import { toast } from "./lib/toast.js";
 
 const PAGES = [
   { path: "/", group: "Start here", title: "Mission Control", icon: "home", load: () => import("./pages/home.js") },
+  { path: "/qber", group: "Live demos", title: "BB84 / QBER Explorer", icon: "wave", load: () => import("./pages/qber.js") },
 ];
 
 const view = document.getElementById("view");

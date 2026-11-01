@@ -5,6 +5,7 @@ const PATHS = {
   home: ["M3 11.5 12 4l9 7.5", "M5.5 10v9.5h13V10", "M10 19.5v-5h4v5"],
   play: ["M7 5v14l12-7z"],
   check: ["M5 12.5l4.5 4.5L19 7.5"],
+  wave: ["M2.5 12h3l2-6.5 3.5 13 3-9.5 2 3h5.5"],
 };
 
 export function icon(name) {
