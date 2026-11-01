@@ -82,6 +82,16 @@ def test_a_window_attack_is_only_active_between_its_rounds():
     assert max(quiet) < 0.05 and min(attacked) > 0.11
 
 
+def test_each_round_says_whether_eve_was_listening():
+    window = _run(link="0", alpha=0.9, kind="window", rounds=20, start=8, end=12, noise=0.0)
+    assert [e["round"] for e in window["rounds"] if e["eve_active"]] == [8, 9, 10, 11, 12]
+    assert all(e["eve_active"] for e in _run(link="2", alpha=0.5, kind="static")["rounds"])
+    assert not any(e["eve_active"] for e in _run(link="none", alpha=0.0)["rounds"])
+    assert not any(e["eve_active"] for e in _run(link="1", alpha=0.0)["rounds"])           # an attacker with no intercepts is not listening
+    step = _run(link="1", alpha=0.7, kind="step", rounds=12, start=5)
+    assert [e["round"] for e in step["rounds"] if e["eve_active"]] == list(range(5, 13))
+
+
 def test_the_same_inputs_give_the_same_run():
     assert _run(seed=3) == _run(seed=3)
 
