@@ -15,7 +15,7 @@ JS = [p for p in FILES if p.suffix == ".js"]
 
 def test_the_static_folder_has_the_shell_and_every_page_module():
     names = {p.relative_to(STATIC).as_posix() for p in FILES}
-    assert {"index.html", "css/app.css", "js/app.js", "js/lib/dom.js", "js/pages/home.js", "favicon.svg"} <= names
+    assert {"index.html", "css/app.css", "js/app.js", "js/lib/dom.js", "js/lib/chart.js", "js/pages/home.js", "js/pages/qber.js", "favicon.svg"} <= names
 
 
 def test_nothing_is_loaded_from_the_network():
@@ -61,4 +61,13 @@ def test_the_honest_wording_is_on_the_home_page():
     text = (STATIC / "js" / "pages" / "home.js").read_text(encoding="utf-8")
     for phrase in ("not diagnostic", "simulator", "not secret", "no confidence interval"):
         assert phrase in text, phrase
+    assert "production ready" not in text.lower() and "certified" not in text.lower()
+
+
+def test_the_qber_explorer_is_reachable_and_says_what_it_is():
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    assert 'path: "/qber"' in app and "./pages/qber.js" in app
+    text = (STATIC / "js" / "pages" / "qber.js").read_text(encoding="utf-8")
+    for phrase in ("SIMULATED", "not secret", "no quantum hardware", "is fixed", "configurable heuristic"):
+        assert phrase.lower() in text.lower(), phrase
     assert "production ready" not in text.lower() and "certified" not in text.lower()
