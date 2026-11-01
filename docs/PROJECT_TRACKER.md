@@ -98,7 +98,7 @@ Counts: DONE 26, PARTIAL 6, TODO 30, WAITING 5, STRETCH 4 (71 items)
 | 6.15 | Demo preflight script (go / no-go before the demo); the web app already shows a friendly page instead of a trace on a page error | TODO | S/M |
 | 6.16 | Web app: presenter mode that walks the run order of docs/DEMO.md with speaker notes | TODO | S/M |
 | 6.17 | Demo web app core: standard-library server with security headers, design system, router, Mission Control with the live system check streamed from the real code (no new dependency) | DONE | `evefl/webapp/`, `tests/test_webapp_server.py`, `tests/test_webapp_static.py`; run with `python -m evefl.webapp` |
-| 6.18 | Web app: port the Results, Try the model, Secure aggregation, QBER explorer and controller pages | TODO | M/L |
+| 6.18 | Web app: port the Results, Try the model, Secure aggregation, QBER explorer and controller pages | IN PROGRESS | M/L | QBER explorer done (`evefl/webapp/static/js/pages/qber.js`, `api.qber_run` / `api.qber_sweep`, `tests/test_webapp_qber.py`); the other four are TODO |
 | 6.19 | Retire the Streamlit dashboard once the web app has passed rehearsals (it stays as the fallback until then) | TODO | S |
 
 ## Phase 7: stretch

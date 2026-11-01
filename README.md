@@ -52,7 +52,7 @@ The full decision log, results and limits (with a reviewer Q&A) are in [docs/DEC
 python -m evefl.webapp          # opens http://localhost:8765
 ```
 
-A small web app (standard library server, hand-written front end, no internet needed) that binds to the loopback interface only. Today it has **Mission Control**: the headline numbers read from the recorded results and a live system check that runs the real code (controller thresholds, BB84 simulator, link protection, secure-aggregation sum, recorded audit and runs, model load). The remaining pages are being ported from the Streamlit dashboard below, which stays as the fallback.
+A small web app (standard library server, hand-written front end, no internet needed) that binds to the loopback interface only. Today it has **Mission Control** (the headline numbers read from the recorded results and a live system check that runs the real code: controller thresholds, BB84 simulator, link protection, secure-aggregation sum, recorded audit and runs, model load) and the **BB84 / QBER Explorer** (sliders for Eve's interception, qubits and noise, a three-zone gauge and a sweep, all simulated). The remaining pages are being ported from the Streamlit dashboard below, which stays as the fallback.
 
 ## Streamlit dashboard (fallback)
 
