@@ -168,6 +168,7 @@ h2.section { margin: 2.2rem 0 .2rem; font-size: 1.5rem; letter-spacing: -.02em; 
 .strip .now { fill: none; stroke: #fff; stroke-width: 1.2; }
 .counts { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: .55rem; font-size: .8rem; color: var(--muted); } .counts b { color: var(--text); font-family: var(--mono); font-size: .95rem; }
 
+.map-note { color: var(--muted); font-size: .85rem; margin: 0 0 .5rem; } .callout { margin-top: .6rem; padding: .6rem .85rem; border-radius: 12px; border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.08); color: #f3e3b0; font-size: .85rem; }
 .takeaway { margin: 1rem 0 .6rem; padding: .8rem 1rem; border-radius: 14px; border: 1px solid var(--line2); background: rgba(34,211,238,.06); color: var(--text); }
 .sumtable { width: 100%; border-collapse: collapse; font-size: .9rem; } .sumtable th { text-align: left; color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
 .sumtable td { padding: .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; } .sumtable td.name small { color: var(--faint); margin-left: .4rem; }
