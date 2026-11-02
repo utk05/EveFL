@@ -136,6 +136,6 @@ export async function render(view, ctx) {
     h("h2", { class: "section" }, "Is it working right now?"),
     h("p", { class: "section-sub" }, "These checks run the real code on this machine, in front of you. Nothing here is a recording. The keys in the checks are random test bytes; the simulator's own keys are not secret."),
     h("div", { class: "card" }, h("div", { class: "panel-head" }, h("strong", {}, "Live system check")), checksBox, bannerBox),
-    h("p", { class: "honest" }, "Final-year major project, Atria Institute of Technology (VTU). The quantum layer is a simulator and its keys are not secret; the classifier is not diagnostic; every number is labelled measured, simulated, recorded or real code. The evidence behind each one is in docs/DECISIONS.md."));
+    h("p", { class: "honest" }, "The quantum layer is a simulator and its keys are not secret; the classifier is not diagnostic; every number is labelled measured, simulated, recorded or real code. The evidence behind each one is in docs/DECISIONS.md."));
   return () => { if (closeStream) closeStream(); };
 }
