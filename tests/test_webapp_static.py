@@ -15,7 +15,7 @@ JS = [p for p in FILES if p.suffix == ".js"]
 
 def test_the_static_folder_has_the_shell_and_every_page_module():
     names = {p.relative_to(STATIC).as_posix() for p in FILES}
-    assert {"index.html", "css/app.css", "js/app.js", "js/lib/dom.js", "js/lib/chart.js", "js/pages/home.js", "js/pages/qber.js", "favicon.svg"} <= names
+    assert {"index.html", "css/app.css", "js/app.js", "js/lib/dom.js", "js/lib/chart.js", "js/lib/controls.js", "js/pages/home.js", "js/pages/qber.js", "js/pages/network.js", "favicon.svg"} <= names
 
 
 def test_nothing_is_loaded_from_the_network():
@@ -71,3 +71,12 @@ def test_the_qber_explorer_is_reachable_and_says_what_it_is():
     for phrase in ("SIMULATED", "not secret", "no quantum hardware", "is fixed", "configurable heuristic"):
         assert phrase.lower() in text.lower(), phrase
     assert "production ready" not in text.lower() and "certified" not in text.lower()
+
+
+def test_the_live_network_page_is_reachable_and_does_not_oversell():
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    assert 'path: "/network"' in app and "./pages/network.js" in app
+    text = (STATIC / "js" / "pages" / "network.js").read_text(encoding="utf-8")
+    for phrase in ("SIMULATED", "can miss her", "not accuracy", "baseline"):
+        assert phrase.lower() in text.lower(), phrase
+    assert "production ready" not in text.lower() and "guarantee" not in text.lower()
