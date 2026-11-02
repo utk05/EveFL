@@ -18,8 +18,12 @@ def test_the_static_folder_has_the_shell_and_every_page_module():
     assert {"index.html", "css/app.css", "js/app.js", "js/lib/dom.js", "js/lib/chart.js", "js/lib/controls.js", "js/pages/home.js", "js/pages/qber.js", "js/pages/network.js", "favicon.svg"} <= names
 
 
+AUTHOR_LINKS = ("https://www.linkedin.com/in/uzma-taheen-khan/", "https://www.linkedin.com/in/parineeta-rana/")
+
+
 def test_nothing_is_loaded_from_the_network():
-    allowed = ("http://www.w3.org/2000/svg",)           # an XML namespace name, not a request
+    # The SVG namespace is a name, not a request. The two author profile links are plain anchors the viewer may click; nothing is fetched.
+    allowed = ("http://www.w3.org/2000/svg", *AUTHOR_LINKS)
     for path in FILES:
         text = path.read_text(encoding="utf-8")
         urls = [u for u in re.findall(r"https?://[^\s\"')]+", text) if not u.startswith(allowed)]
@@ -80,3 +84,13 @@ def test_the_live_network_page_is_reachable_and_does_not_oversell():
     for phrase in ("SIMULATED", "can miss her", "not accuracy", "baseline"):
         assert phrase.lower() in text.lower(), phrase
     assert "production ready" not in text.lower() and "guarantee" not in text.lower()
+
+
+def test_the_authors_are_credited_with_safe_links_and_no_institute_footer():
+    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    for name, link in (("Uzma Taheen Khan", AUTHOR_LINKS[0]), ("Parineeta Rana", AUTHOR_LINKS[1])):
+        anchor = re.search(rf'<a [^>]*href="{re.escape(link)}"[^>]*>\s*{name}\s*</a>', page)
+        assert anchor, name
+        assert 'rel="noopener noreferrer"' in anchor.group(0) and 'target="_blank"' in anchor.group(0)
+    assert "Atria" not in page and "Final-year" not in page
+    assert "Atria" not in (STATIC / "js" / "pages" / "home.js").read_text(encoding="utf-8")
