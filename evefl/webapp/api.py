@@ -194,17 +194,18 @@ def network_run(link: Any = "0", alpha: Any = 0.6, kind: Any = "static", rounds:
     attack = lab.plan_for(settings, 0).attacks.get(attacked) if attacked is not None else None     # the trace is simulated run 0
     by_round: Dict[int, Dict[str, Any]] = {}
     for mode in modes:
-        for row in result.trace[mode].itertuples(index=False):
-            entry = by_round.setdefault(int(row.round), {
-                "round": int(row.round), "qber": {}, "policies": {},
-                "eve_active": bool(attack is not None and attack.alpha > 0 and attacked is not None and attack.active(int(row.round), attacked)),
+        for row in result.trace[mode].to_dict(orient="records"):
+            rnd, link_id = int(row["round"]), str(row["link"])
+            entry = by_round.setdefault(rnd, {
+                "round": rnd, "qber": {}, "policies": {},
+                "eve_active": bool(attack is not None and attack.alpha > 0 and attacked is not None and attack.active(rnd, attacked)),
             })
             if mode == modes[0]:
-                entry["qber"][str(row.link)] = float(row.qber)
-            policy = entry["policies"].setdefault(mode, {"states": {}, "included": [], "discarded": bool(row.discarded)})
-            policy["states"][str(row.link)] = str(row.state)
-            if row.included:
-                policy["included"].append(str(row.link))
+                entry["qber"][link_id] = float(row["qber"])
+            policy = entry["policies"].setdefault(mode, {"states": {}, "included": [], "discarded": bool(row["discarded"])})
+            policy["states"][link_id] = str(row["state"])
+            if row["included"]:
+                policy["included"].append(link_id)
     return to_jsonable({
         "kind": "simulated",
         "label": lab.LABEL,
